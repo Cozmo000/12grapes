@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f1f4ec">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="葡萄钟：跟随十二声新年钟声，吃下十二颗幸运葡萄，许下十二个月的心愿。">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>葡萄钟 · 2027 新年倒计时</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app" id="app" data-state="countdown" data-mode="manual">
+    <canvas class="fx" id="fx" aria-hidden="true"></canvas>
+
+    <div class="shell" id="shell">
+      <header class="topbar">
+        <div class="brand" aria-label="葡萄钟">
+          <span class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 64 64" role="presentation">
+              <defs>
+                <g id="grapeBerryMark">
+                  <circle r="8.05" fill="#72bf66" stroke="#123d34" stroke-width="2.5"/>
+                  <path d="M-6.8 2.5c3.6 1.9 8.1 1.7 11.5-.7-1.3 3.9-5.6 6-9.4 4.6-1.1-.5-1.9-1.7-2.1-3.9Z" fill="#2e8b60"/>
+                  <path d="M-6.2-1.1c.4-2.9 2.6-5.1 5.5-5.5-2.4 1.1-4 2.9-4.5 5.3Z" fill="#9ad878"/>
+                  <ellipse cx="-2.8" cy="-3.3" rx="3.05" ry="1.9" transform="rotate(-32 -2.8 -3.3)" fill="#f0f7bc"/>
+                  <ellipse cx="3.5" cy="3.7" rx=".95" ry=".6" transform="rotate(-30 3.5 3.7)" fill="#ddf1aa"/>
+                </g>
+              </defs>
+              <path d="M30 20c-2-5 0-9 6-12 3-2 8-2 11 1 2 3 0 6-4 8-4 2-6 4-7 7Z" fill="#b97a45" stroke="#123d34" stroke-width="2.5" stroke-linejoin="round"/>
+              <path d="M35 15c3-3 7-5 10-5" fill="none" stroke="#e2a65e" stroke-width="1.6" stroke-linecap="round"/>
+              <use href="#grapeBerryMark" x="23" y="24"/>
+              <use href="#grapeBerryMark" x="41" y="25"/>
+              <use href="#grapeBerryMark" x="15" y="36"/>
+              <use href="#grapeBerryMark" x="32" y="35"/>
+              <use href="#grapeBerryMark" x="49" y="36"/>
+              <use href="#grapeBerryMark" x="23" y="46"/>
+              <use href="#grapeBerryMark" x="41.5" y="46"/>
+              <use href="#grapeBerryMark" x="32" y="54.5"/>
+            </svg>
+          </span>
+          <span class="brand__copy">
+            <span class="brand__name">葡萄钟</span>
+          </span>
+        </div>
+      </header>
+
+      <main class="content">
+        <section class="hero" aria-label="新年倒计时与钟声">
+          <div class="hero__countdown">
+            <p class="hero__eyebrow">
+              <span class="eyebrow-line" aria-hidden="true"></span>
+              <span>距离 2027 年元旦还有</span>
+              <span class="eyebrow-line" aria-hidden="true"></span>
+            </p>
+            <div class="countdown" id="countdown" role="timer" aria-label="距离 2027 年元旦的倒计时">
+              <div class="time">
+                <span class="digit" id="hours">00</span>
+              </div>
+              <span class="colon" aria-hidden="true"><i></i><i></i></span>
+              <div class="time">
+                <span class="digit" id="minutes">00</span>
+              </div>
+              <span class="colon" aria-hidden="true"><i></i><i></i></span>
+              <div class="time">
+                <span class="digit" id="seconds">00</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero__ritual">
+            <div class="bell-stage" id="bellStage" aria-hidden="true">
+              <span class="bell-halo"></span>
+              <span class="bell-wave bell-wave--one"></span>
+              <span class="bell-wave bell-wave--two"></span>
+              <span class="bell-wave bell-wave--three"></span>
+              <svg class="bell-icon" viewBox="0 0 64 64" role="presentation">
+                <defs>
+                  <linearGradient id="bellGold" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#f8e5a8"/>
+                    <stop offset=".5" stop-color="#e2b660"/>
+                    <stop offset="1" stop-color="#b67d40"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="32" cy="7.2" r="3.4" fill="none" stroke="url(#bellGold)" stroke-width="2.5"/>
+                <path d="M32 8.8c-9.4 0-15.8 7-15.8 17.3 0 10.2-3.1 15.8-8.4 21.1-.9.9-.25 2.4 1 2.4h46.4c1.25 0 1.9-1.5 1-2.4-5.3-5.3-8.4-10.9-8.4-21.1C47.8 15.8 41.4 8.8 32 8.8Z" fill="url(#bellGold)" stroke="#164237" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M25.1 14.4c-4.3 2.3-6.8 6.5-6.8 12" fill="none" stroke="#fff8df" stroke-opacity=".55" stroke-width="2.1" stroke-linecap="round"/>
+                <path d="M14.2 46.4h35.6" stroke="#855423" stroke-opacity=".42" stroke-width="1.4" stroke-linecap="round"/>
+                <circle cx="32" cy="55.2" r="4.6" fill="url(#bellGold)" stroke="#164237" stroke-width="1.8"/>
+                <circle cx="30.5" cy="53.8" r="1.3" fill="#fff8df" fill-opacity=".55"/>
+              </svg>
+            </div>
+            <p class="ritual-kicker" id="ritualKicker">1</p>
+            <p class="ritual-wish" id="ritualWish">第 1 月：默念你的愿望</p>
+            <div class="ritual-pips" id="ritualPips" aria-hidden="true"></div>
+          </div>
+        </section>
+
+        <section class="grapes" id="grapesSection" aria-labelledby="grapesTitle">
+          <div class="grapes__head">
+            <h2 id="grapesTitle">十二颗幸运葡萄</h2>
+          </div>
+          <div class="grapes__grid" id="grapeGrid" role="group" aria-label="一至十二月对应的十二颗幸运葡萄"></div>
+        </section>
+
+        <section class="countdown-controls" id="countdownControls" aria-label="仪式设置">
+          <button class="sound-btn" id="soundBtn" type="button" aria-label="开启声音并试听钟声">
+            <span class="sound-btn__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" role="presentation"><path d="M12 3.2c-3.2 0-5.3 2.5-5.3 6 0 3.4-1 5.2-2.5 6.8-.35.38-.08 1 .43 1h14.74c.51 0 .78-.62.43-1-1.5-1.6-2.5-3.4-2.5-6.8 0-3.5-2.1-6-5.3-6Z" fill="currentColor"/><circle cx="12" cy="19.65" r="2.05" fill="currentColor"/></svg>
+            </span>
+            <span class="sound-btn__label" id="soundLabel">开启声音 · 试听钟声</span>
+            <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          </button>
+
+          <div class="mode-row">
+            <div class="mode-switch" role="group" aria-label="吃葡萄方式">
+              <span class="mode-switch__thumb" aria-hidden="true"></span>
+              <button class="mode-option" type="button" data-mode-option="manual" aria-pressed="true">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 11.1V5.9a1.5 1.5 0 0 1 3 0v3.6l4.2.8c1.5.3 2.5 1.5 2.3 3l-.5 3.5a4.2 4.2 0 0 1-4.1 3.6h-2.4a4 4 0 0 1-3.2-1.6l-3.1-4.2a1.55 1.55 0 0 1 2.3-2.05l1.5 1.45Z" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"/></svg>
+                <span>手动吃</span>
+              </button>
+              <button class="mode-option" type="button" data-mode-option="auto" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.75 5.25L19 10l-5.25 1.75L12 17l-1.75-5.25L5 10l5.25-1.75L12 3Zm6 10.5.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9.9-2.6Z" fill="currentColor"/></svg>
+                <span>自动吃</span>
+              </button>
+            </div>
+          </div>
+          <button class="wish-btn" id="wishBtn" type="button">
+            <svg class="wish-btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 4.6c-3.1.25-6.35 1.9-8.35 4.3-1.55 1.86-2.2 4.1-2.05 6.35l-3.25 3.25a.8.8 0 0 0 1.13 1.13l3.25-3.25c2.25.15 4.5-.5 6.35-2.05 2.4-2 4.05-5.25 4.3-8.35a2.5 2.5 0 0 0-1.38-1.38Zm-5.7 8.2a1.15 1.15 0 1 1 0-2.3 1.15 1.15 0 0 1 0 2.3Z" fill="currentColor"/></svg>
+            <span>写下我的新年愿望</span>
+            <span class="wish-btn__count" id="wishCount">0 / 12</span>
+          </button>
+
+          <button class="test-btn" id="testBtn" type="button">
+            <span class="test-btn__play" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M3 1.8v8.4a.6.6 0 0 0 .92.5l6.55-4.2a.6.6 0 0 0 0-1L3.92 1.3A.6.6 0 0 0 3 1.8Z" fill="currentColor"/></svg></span>
+            <span>立即体验</span>
+            <span class="test-btn__arrow" aria-hidden="true">→</span>
+          </button>
+        </section>
+
+        <section class="ritual-exit" id="ritualExit" aria-label="体验提示">
+          <p class="ritual-hint" id="ritualHint">轻点正在发光的葡萄，3 秒内吃掉它</p>
+          <button class="return-btn" id="returnFromTestBtn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6.5 9 12l5.5 5.5M9.4 12h9.1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>返回</span>
+          </button>
+        </section>
+
+        <section class="celebration" id="celebration" aria-labelledby="celebrationTitle">
+          <div class="celebration__greeting">
+            <p class="celebration__eyebrow"><span>2027</span><i aria-hidden="true"></i>新岁启封</p>
+            <h1 id="celebrationTitle">新年快乐</h1>
+            <p class="celebration__sub">愿你的新一年，月月有回甘。</p>
+          </div>
+
+          <article class="recap" id="recapCard" aria-label="我的新年愿望">
+            <header class="recap__head">
+              <div>
+                <p class="recap__overline">TWELVE WISHES FOR 2027</p>
+                <h2>我的新年愿望</h2>
+              </div>
+              <div class="recap__seal" aria-hidden="true"><span>2027</span><i>✦</i></div>
+            </header>
+            <div class="recap__grid" id="recapGrid"></div>
+            <footer class="recap__foot"><span>钟声已歇</span><i aria-hidden="true">✦</i><span>愿望正长</span></footer>
+          </article>
+
+          <div class="celebration__actions">
+            <button class="replay-btn" id="replayBtn" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.2 8.2A8.2 8.2 0 1 0 20 14.5M19.2 8.2V3.7m0 4.5h-4.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>再体验一次</span>
+            </button>
+            <div class="celebration__links">
+              <button id="editFromComplete" type="button">修改心愿</button>
+              <span aria-hidden="true">·</span>
+              <button id="afterModeBtn" type="button" title="切换方式后，再点击「再体验一次」">重玩方式：手动吃 ⇄</button>
+            </div>
+            <button class="return-btn return-btn--celebration" id="returnAfterTest" type="button" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6.5 9 12l5.5 5.5M9.4 12h9.1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>返回</span>
+            </button>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
+    <aside class="wish-drawer" id="wishDrawer" role="dialog" aria-modal="true" aria-labelledby="wishDrawerTitle" aria-hidden="true">
+      <header class="wish-drawer__head">
+        <p class="wish-drawer__overline">TWELVE MONTHS · TWELVE WISHES</p>
+        <h2 id="wishDrawerTitle">我的新年愿望</h2>
+        <p class="wish-drawer__sub">每吃一颗葡萄，默念一个心愿</p>
+        <button class="drawer-close" id="drawerClose" type="button" aria-label="关闭心愿抽屉">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 6.5 11 11m0-11-11 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </header>
+      <div class="wish-list" id="wishList"></div>
+      <footer class="wish-drawer__foot">
+        <div class="save-state">
+          <span class="save-state__line" id="saveState"><i aria-hidden="true"></i><span id="saveStateText">填写后将自动保存在本机</span></span>
+          <span class="save-state__count" id="wishFilled">已写下 0 / 12 个心愿</span>
+        </div>
+        <button class="save-btn" id="saveWishesBtn" type="button">保存心愿</button>
+      </footer>
+    </aside>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
