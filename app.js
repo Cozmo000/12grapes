@@ -8,9 +8,11 @@
   var RITUAL_MS = COUNT * BELL_INTERVAL;
   var END_TIME = TARGET + RITUAL_MS;
   var LAST_MISS_DELAY = 700;
+  var ALL_EAT_SETTLE_MS = 700;
   var MAX_WISH_LENGTH = 24;
   var STORAGE_KEY = 'putao-clock-wishes-2027-v1';
   var MONTHS = ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'];
+  var DEFAULT_WISHES = ['平安喜乐', '幸福安康', '钱包鼓鼓', '快乐满满', '事业顺利', '宏图大展', '学业进步', '心情舒畅', '身体健康', '家庭和睦', '好运连连', '笑口常开'];
 
   function $(id) { return document.getElementById(id); }
   function pad2(value) { return value < 10 ? '0' + value : String(value); }
@@ -35,8 +37,10 @@
   var wishCount = $('wishCount');
   var testBtn = $('testBtn');
   var ritualHint = $('ritualHint');
+  var allEatBtn = $('allEatBtn');
   var returnFromTestBtn = $('returnFromTestBtn');
   var recapGrid = $('recapGrid');
+  var recapBellNote = $('recapBellNote');
   var replayBtn = $('replayBtn');
   var editFromComplete = $('editFromComplete');
   var afterModeBtn = $('afterModeBtn');
@@ -55,6 +59,7 @@
   var state = 'countdown';
   var selectedMode = 'manual';
   var ritual = null;
+  var bellContinuation = null;
   var lastRitual = null;
   var eatenCount = 0;
   var realCompleted = false;
@@ -110,6 +115,11 @@
       if (wishes[i].trim().length > 0) count += 1;
     }
     return count;
+  }
+
+  function wishAt(index) {
+    /* Empty months borrow a blessing for display only; the stored wishbook stays untouched. */
+    return wishes[index].trim() || DEFAULT_WISHES[index];
   }
 
   function setSaveStatus(kind) {
@@ -273,6 +283,8 @@
   var bellVoice = null;
   var audioEnabled = false;
   var previewTimer = null;
+  var audioAttempt = 0;
+  var bellPlaybackId = 0;
 
   function isAudioRunning() {
     return audioEnabled;
@@ -307,8 +319,10 @@
   function strikeBell(velocity) {
     if (!ensureAudioGraph()) return Promise.reject(new Error('Audio unavailable'));
     var voice = bellVoice;
+    bellPlaybackId += 1;
     try { voice.pause(); } catch (error) { /* not playing */ }
     try { voice.currentTime = 0; } catch (error) { /* not seekable yet */ }
+    try { voice.muted = false; } catch (error) { /* always audible */ }
     try { voice.volume = Math.max(0.01, Math.min(1, velocity || 1)); } catch (error) { /* fixed device volume */ }
     try {
       var playback = voice.play();
@@ -320,7 +334,13 @@
 
   function playBellSound(velocity) {
     if (!audioEnabled) return;
-    strikeBell(velocity || 1).catch(function () {});
+    strikeBell(velocity || 1).catch(function () {
+      audioEnabled = false;
+      window.clearTimeout(previewTimer);
+      soundBtn.classList.remove('is-testing');
+      updateSoundUI();
+      showToast('声音尚未开启，请检查静音模式或音量', 2600);
+    });
   }
 
   function playPreviewBell() {
@@ -334,6 +354,7 @@
   }
 
   function enableAudioFromGesture() {
+    var attempt = ++audioAttempt;
     if (!ensureAudioGraph()) {
       audioEnabled = false;
       updateSoundUI();
@@ -347,15 +368,63 @@
       playback = Promise.reject(error);
     }
     Promise.resolve(playback).then(function () {
+      if (attempt !== audioAttempt) return;
       audioEnabled = true;
       updateSoundUI();
     }).catch(function () {
+      if (attempt !== audioAttempt) return;
       audioEnabled = false;
       window.clearTimeout(previewTimer);
       soundBtn.classList.remove('is-testing');
       updateSoundUI();
       showToast('声音尚未开启，请检查静音模式或音量', 2600);
     });
+  }
+
+  function enableAudioForRitual() {
+    var attempt = ++audioAttempt;
+    window.clearTimeout(previewTimer);
+    soundBtn.classList.remove('is-testing');
+    if (!ensureAudioGraph()) {
+      audioEnabled = false;
+      updateSoundUI();
+      showToast('当前浏览器未能开启声音，请检查音量或系统设置', 3000);
+      return false;
+    }
+    if (audioEnabled) {
+      updateSoundUI();
+      return true;
+    }
+
+    /* Prime the same audio element silently inside the click so mobile browsers allow the deferred bell. */
+    var voice = bellVoice;
+    var playbackId = ++bellPlaybackId;
+    try { voice.pause(); } catch (error) { /* not playing */ }
+    try { voice.currentTime = 0; } catch (error) { /* not seekable yet */ }
+    try { voice.volume = 0.0001; } catch (error) { /* fixed device volume */ }
+    var playback;
+    try {
+      playback = voice.play();
+    } catch (error) {
+      playback = Promise.reject(error);
+    }
+    Promise.resolve(playback).then(function () {
+      if (attempt !== audioAttempt || playbackId !== bellPlaybackId) return;
+      try { voice.pause(); } catch (error) { /* already paused */ }
+      try { voice.currentTime = 0; } catch (error) { /* not seekable yet */ }
+      try { voice.volume = 1; } catch (error) { /* fixed device volume */ }
+      audioEnabled = true;
+      updateSoundUI();
+    }).catch(function () {
+      if (attempt !== audioAttempt) return;
+      try { voice.pause(); } catch (error) { /* already paused */ }
+      try { voice.currentTime = 0; } catch (error) { /* not seekable yet */ }
+      try { voice.volume = 1; } catch (error) { /* fixed device volume */ }
+      audioEnabled = false;
+      updateSoundUI();
+      showToast('声音尚未开启，请检查静音模式或音量', 2600);
+    });
+    return true;
   }
 
   /* ------------------------------------------------------------ wake lock */
@@ -369,7 +438,7 @@
   }
 
   function requestWakeLock() {
-    if (state === 'complete') return;
+    if (state === 'complete' && !bellContinuation) return;
     if (!('wakeLock' in navigator) || !navigator.wakeLock || typeof navigator.wakeLock.request !== 'function') {
       wakeState = 'limited';
       renderWakeState();
@@ -381,7 +450,7 @@
     renderWakeState();
     navigator.wakeLock.request('screen').then(function (sentinel) {
       wakeRequestPending = false;
-      if (state === 'complete' || document.visibilityState !== 'visible') {
+      if ((state === 'complete' && !bellContinuation) || document.visibilityState !== 'visible') {
         sentinel.release().catch(function () {});
         return;
       }
@@ -390,7 +459,7 @@
       renderWakeState();
       sentinel.addEventListener('release', function () {
         if (wakeLock === sentinel) wakeLock = null;
-        if (state !== 'complete' && document.visibilityState === 'visible') {
+        if ((state !== 'complete' || bellContinuation) && document.visibilityState === 'visible') {
           wakeState = 'limited';
           renderWakeState();
         }
@@ -922,7 +991,7 @@
       el.setAttribute('aria-label', MONTHS[index] + '的幸运葡萄，静候新年的钟声');
     });
     pipEls.forEach(function (pip) { pip.classList.remove('is-done', 'is-current'); });
-    ritualWish.classList.remove('is-revealing');
+    ritualWish.classList.remove('is-revealing', 'is-countdown');
   }
 
   function updateGrapeStatus() {
@@ -952,10 +1021,37 @@
     el.dataset.eaten = method;
     el.setAttribute('aria-label', MONTHS[index] + '的幸运葡萄，' + (method === 'missed' ? '已随钟声隐去' : '已吃掉'));
     if (rect.width > 0 && rect.height > 0) {
-      var power = method === 'manual' ? 1 : method === 'auto' ? 0.86 : 0.5;
+      var power = method === 'manual' || method === 'all' ? 1 : method === 'auto' ? 0.86 : 0.5;
       FX.burstAt(rect.left + rect.width / 2, rect.top + rect.height * 0.48, power);
     }
     updateGrapeStatus();
+  }
+
+  function eatAllGrapes() {
+    var r = ritual;
+    if (state !== 'ritual' || !r || r.allEating) return;
+    r.allEating = true;
+    clearRitualTimers();
+    keepBellsRinging(r);
+    allEatBtn.disabled = true;
+    allEatBtn.classList.add('is-eating');
+    allEatBtn.setAttribute('aria-busy', 'true');
+
+    var uneaten = 0;
+    for (var i = 0; i < COUNT; i += 1) {
+      if (!r.consumed[i]) {
+        uneaten += 1;
+        consumeGrape(i, 'all');
+      }
+    }
+    r.activeIndex = null;
+
+    var token = r;
+    var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var settleDelay = uneaten > 0 && !reducedMotion ? ALL_EAT_SETTLE_MS : 0;
+    later(function () {
+      if (state === 'ritual' && ritual === token && token.allEating) finishRitual(Date.now());
+    }, settleDelay);
   }
 
   /* ----------------------------------------------------------- time & ritual */
@@ -994,12 +1090,43 @@
     ritualTimers.clear();
   }
 
+  function keepBellsRinging(r) {
+    /* The ritual can end early while its remaining strikes still sound on schedule. */
+    bellContinuation = {
+      mode: r.mode,
+      bellTimes: r.bellTimes,
+      nextBell: r.nextBell,
+      endTime: r.endTime
+    };
+  }
+
+  function processBellContinuation(now) {
+    var r = bellContinuation;
+    if (!r) return;
+    while (r.nextBell < COUNT && now >= r.bellTimes[r.nextBell]) {
+      var index = r.nextBell;
+      r.nextBell += 1;
+      /* A suspended tab should not replay old bells, matching the live ritual. */
+      if (now < r.bellTimes[index] + BELL_INTERVAL) {
+        if (state === 'ritual') ringBellVisual();
+        playBellSound(r.mode === 'auto' ? 0.92 : 1);
+      }
+    }
+    if (now >= r.endTime) {
+      bellContinuation = null;
+      if (state === 'complete') {
+        recapBellNote.textContent = '钟声已歇';
+        releaseWakeLock();
+      }
+    }
+  }
+
   function revealWish(index) {
-    var custom = wishes[index].trim();
+    var wish = wishAt(index);
     ritualKicker.textContent = String(index + 1);
-    ritualWish.textContent = custom || ('第 ' + (index + 1) + ' 月：默念你的愿望');
-    ritualWish.classList.toggle('is-fallback', !custom);
-    ritualWish.classList.toggle('is-long', !!custom && custom.length > 16);
+    ritualWish.textContent = wish;
+    ritualWish.classList.remove('is-fallback', 'is-countdown');
+    ritualWish.classList.toggle('is-long', wish.length > 16);
     ritualWish.classList.remove('is-revealing');
     void ritualWish.offsetWidth;
     ritualWish.classList.add('is-revealing');
@@ -1007,6 +1134,17 @@
       pip.classList.toggle('is-done', pipIndex < index);
       pip.classList.toggle('is-current', pipIndex === index);
     });
+  }
+
+  function renderWaitCountdown(r, now) {
+    var seconds = String(Math.max(1, Math.ceil((r.startTime - now) / 1000)));
+    if (ritualWish.textContent === seconds && ritualWish.classList.contains('is-countdown')) return;
+    ritualKicker.textContent = '✦';
+    ritualWish.textContent = seconds;
+    ritualWish.classList.remove('is-fallback', 'is-long', 'is-revealing');
+    ritualWish.classList.add('is-countdown');
+    void ritualWish.offsetWidth;
+    ritualWish.classList.add('is-revealing');
   }
 
   function ringBellVisual() {
@@ -1019,6 +1157,7 @@
     var r = ritual;
     if (!r) return;
     r.activeIndex = index;
+    ritualHint.textContent = r.mode === 'manual' ? '轻点正在发光的葡萄，3 秒内吃掉它' : '跟随钟声静心默念，葡萄会随钟声消失';
     var el = grapeEls[index];
     el.disabled = r.mode === 'auto';
     el.classList.add('is-active');
@@ -1040,7 +1179,11 @@
 
   function processRitual(now) {
     var r = ritual;
-    if (!r || state !== 'ritual') return;
+    if (!r || state !== 'ritual' || r.allEating) return;
+    if (now < r.startTime) {
+      renderWaitCountdown(r, now);
+      return;
+    }
 
     while (r.nextBell < COUNT && now >= r.bellTimes[r.nextBell]) {
       var index = r.nextBell;
@@ -1080,6 +1223,7 @@
     /* At real midnight the ritual takes priority over an open wish sheet. Wishes are already auto-saved. */
     if (kind === 'real' && drawer.classList.contains('is-open')) closeDrawer(false);
     clearRitualTimers();
+    bellContinuation = null;
     stopAllBellVoices();
     FX.stopCelebrate();
     resetGrapes();
@@ -1098,7 +1242,15 @@
       finishAt: null
     };
     state = 'ritual';
-    ritualHint.textContent = ritual.mode === 'manual' ? '轻点正在发光的葡萄，3 秒内吃掉它' : '跟随钟声静心默念，葡萄会随钟声消失';
+    if (startTime > now) {
+      renderWaitCountdown(ritual, now);
+      ritualHint.textContent = '静心等待三秒，第一声钟声即将响起';
+    } else {
+      ritualHint.textContent = ritual.mode === 'manual' ? '轻点正在发光的葡萄，3 秒内吃掉它' : '跟随钟声静心默念，葡萄会随钟声消失';
+    }
+    allEatBtn.disabled = false;
+    allEatBtn.classList.remove('is-eating');
+    allEatBtn.removeAttribute('aria-busy');
     returnFromTestBtn.hidden = kind !== 'test';
     applyState();
     updateGrapeStatus();
@@ -1117,7 +1269,7 @@
     applyState();
     updateModeUI();
     renderRecap();
-    releaseWakeLock();
+    if (!bellContinuation) releaseWakeLock();
     updateReturnAfterTest(now);
     FX.celebrate();
   }
@@ -1153,9 +1305,9 @@
   function renderRecap() {
     var fragment = document.createDocumentFragment();
     wishes.forEach(function (wish, index) {
-      var custom = wish.trim();
+      var textValue = wishAt(index);
       var item = document.createElement('div');
-      item.className = 'recap-item' + (custom ? '' : ' is-empty');
+      item.className = 'recap-item';
       item.style.setProperty('--i', String(index));
 
       var month = document.createElement('span');
@@ -1164,7 +1316,7 @@
 
       var text = document.createElement('p');
       text.className = 'recap-item__text';
-      text.textContent = custom || '默念你的愿望';
+      text.textContent = textValue;
 
       item.appendChild(month);
       item.appendChild(text);
@@ -1172,10 +1324,12 @@
     });
     recapGrid.innerHTML = '';
     recapGrid.appendChild(fragment);
+    recapBellNote.textContent = bellContinuation ? '钟声未歇' : '钟声已歇';
   }
 
   function enterCountdown(now) {
     clearRitualTimers();
+    bellContinuation = null;
     stopAllBellVoices();
     FX.stopCelebrate();
     ritual = null;
@@ -1192,6 +1346,8 @@
 
   function showStaticCompletion(now) {
     clearRitualTimers();
+    bellContinuation = null;
+    stopAllBellVoices();
     ritual = null;
     lastRitual = { kind: 'real', mode: selectedMode };
     state = 'complete';
@@ -1216,7 +1372,7 @@
   function startTestRitual() {
     if (state === 'ritual') return;
     var now = Date.now();
-    beginRitual('test', now, now);
+    beginRitual('test', now, now + BELL_INTERVAL);
   }
 
   function returnToRealClock() {
@@ -1250,6 +1406,10 @@
         beginRitual('real', now, TARGET);
         return;
       }
+      if (ritual && ritual.allEating) {
+        processBellContinuation(now);
+        return;
+      }
       processRitual(now);
       return;
     }
@@ -1258,6 +1418,7 @@
         beginRitual('real', now, TARGET);
         return;
       }
+      processBellContinuation(now);
       updateReturnAfterTest(now);
     }
   }
@@ -1284,9 +1445,12 @@
   drawer.addEventListener('keydown', trapDrawerFocus);
 
   testBtn.addEventListener('click', function () {
-    if (state === 'countdown') startTestRitual();
+    if (state !== 'countdown') return;
+    startTestRitual();
+    enableAudioForRitual();
   });
   replayBtn.addEventListener('click', replay);
+  allEatBtn.addEventListener('click', eatAllGrapes);
   returnFromTestBtn.addEventListener('click', returnToRealClock);
   returnAfterTest.addEventListener('click', returnToRealClock);
   afterModeBtn.addEventListener('click', function () {

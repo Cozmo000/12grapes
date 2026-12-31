@@ -360,11 +360,16 @@ svg { display: block; }
   text-align: center;
   text-wrap: balance;
 }
-.ritual-wish.is-fallback {
-  color: rgba(233, 241, 219, .82);
-  font-weight: 500;
-}
 .ritual-wish.is-long { font-size: clamp(19px, 5.15vw, 23px); letter-spacing: .032em; }
+.ritual-wish.is-countdown {
+  color: #ffe6a3;
+  font-family: var(--font-num);
+  font-size: clamp(36px, 10vw, 40px);
+  font-variant-numeric: lining-nums tabular-nums;
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: .02em;
+}
 .ritual-wish.is-revealing { animation: wishReveal .72s var(--ease-out) both; }
 
 .ritual-pips {
@@ -568,7 +573,9 @@ svg { display: block; }
   padding-top: clamp(10px, 1.6vh, 16px);
 }
 .app[data-state="ritual"] .countdown-controls,
-.app[data-state="complete"] .countdown-controls { display: none; }
+.app[data-state="complete"] .countdown-controls,
+.app[data-state="ritual"] .wish-btn,
+.app[data-state="complete"] .wish-btn { display: none; }
 
 .sound-btn {
   position: relative;
@@ -674,12 +681,14 @@ svg { display: block; }
 .mode-option:disabled { cursor: default; opacity: .68; }
 .wish-btn {
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: center;
   gap: 8px;
   width: 100%;
+  max-width: 370px;
   min-height: 48px;
-  margin-top: clamp(8px, 1.25vh, 11px);
+  margin-top: clamp(9px, 1.3vh, 12px);
   padding: 0 14px;
   border: 1px solid #c3d4c5;
   border-radius: 16px;
@@ -715,38 +724,40 @@ svg { display: block; }
 }
 
 .test-btn {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
-  align-self: center;
-  gap: 6px;
-  min-height: 38px;
-  margin-top: clamp(1px, .45vh, 5px);
-  padding: 6px 15px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: #536f62;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.2;
+  align-self: stretch;
+  gap: 9px;
+  width: 100%;
+  min-height: 52px;
+  margin-top: clamp(10px, 1.4vh, 12px);
+  padding: 0 22px;
+  border: 1px solid #f0d99f;
+  border-radius: 16px;
+  background: #e7bd6f;
+  color: var(--pine-950);
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1;
   letter-spacing: .065em;
-  transition: color .25s, background-color .25s;
+  box-shadow: 0 3px 0 #9a6b31;
+  transition: transform .2s var(--ease-out), background-color .25s, box-shadow .2s;
 }
-.test-btn:hover { color: var(--pine-900); background: rgba(18, 63, 53, .06); }
-.test-btn:active { transform: translateY(1px); }
+.test-btn:hover { background: #f0ca7e; }
+.test-btn:active { box-shadow: 0 1px 0 #9a6b31; transform: translateY(2px); }
 .test-btn__play {
   display: grid;
-  width: 18px;
-  height: 18px;
-  border: 1px solid #b09154;
+  flex: 0 0 auto;
+  width: 21px;
+  height: 21px;
+  border: 1.5px solid rgba(11, 40, 34, .46);
   border-radius: 50%;
-  color: var(--honey-deep);
+  background: rgba(255, 248, 224, .3);
+  color: var(--pine-950);
   place-items: center;
 }
-.test-btn__play svg { width: 8px; height: 8px; margin-left: 1px; }
-.test-btn__arrow { color: #a07e48; font-size: 13px; transition: transform .25s; }
-.test-btn:hover .test-btn__arrow { transform: translateX(2px); }
+.test-btn__play svg { width: 10px; height: 10px; margin-left: 1px; }
 
 /* ------------------------------------------------------------ ritual footer */
 
@@ -772,6 +783,38 @@ svg { display: block; }
   letter-spacing: .065em;
   text-align: center;
 }
+.ritual-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 12px;
+}
+.all-eat-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 46px;
+  padding: 0 22px;
+  border: 1px solid #f4dda3;
+  border-radius: 999px;
+  background: #e7bd6f;
+  color: var(--pine-950);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: .09em;
+  box-shadow: 0 3px 0 #9a6b31;
+  transition: background-color .25s, box-shadow .2s, opacity .25s, transform .2s var(--ease-out);
+}
+.all-eat-btn:hover { background: #f0ca7e; }
+.all-eat-btn:active { box-shadow: 0 1px 0 #9a6b31; transform: translateY(2px); }
+.all-eat-btn:disabled { cursor: default; }
+.all-eat-btn.is-eating { background: #ecd092; box-shadow: 0 1px 0 #9a6b31; opacity: .78; transform: translateY(1px); }
+.all-eat-btn__icon { flex: 0 0 auto; width: 19px; height: 19px; }
 .return-btn {
   display: inline-flex;
   align-items: center;
@@ -794,6 +837,7 @@ svg { display: block; }
 .return-btn svg { width: 18px; height: 18px; }
 .return-btn:active { transform: scale(.97); }
 .return-btn:hover { border-color: #83a997; background: #fafbf5; color: var(--pine-900); }
+.ritual-actions .return-btn { margin-top: 0; }
 
 /* ------------------------------------------------------------- celebration */
 
@@ -961,8 +1005,6 @@ svg { display: block; }
   overflow-wrap: anywhere;
   word-break: break-word;
 }
-.recap-item.is-empty .recap-item__text { color: #82988b; font-family: var(--font-serif); letter-spacing: .035em; }
-
 .recap__foot {
   position: relative;
   z-index: 1;
@@ -1402,11 +1444,14 @@ svg { display: block; }
   .mode-switch { width: 216px; height: 40px; }
   .mode-option { font-size: 11.5px; }
   .mode-option svg { width: 13px; height: 13px; }
-  .wish-btn { min-height: 44px; margin-top: clamp(5px, .9vh, 8px); border-radius: 15px; font-size: 13.5px; }
+  .wish-btn { min-height: 44px; margin-top: clamp(6px, 1vh, 8px); border-radius: 15px; font-size: 13.5px; }
   .wish-btn__icon { width: 17px; height: 17px; }
-  .test-btn { min-height: 34px; margin-top: 0; font-size: 11.5px; }
+  .test-btn { min-height: 46px; margin-top: clamp(7px, 1.1vh, 10px); border-radius: 15px; font-size: 14.5px; }
+  .test-btn__play { width: 19px; height: 19px; }
   .app[data-state="ritual"] .ritual-exit { margin-top: 12px; }
   .ritual-hint { font-size: 11.5px; }
+  .ritual-actions { margin-top: 10px; gap: 7px; }
+  .all-eat-btn { min-height: 42px; padding: 0 20px; font-size: 13.5px; }
   .return-btn { min-height: 40px; margin-top: 5px; font-size: 12px; }
 
   .celebration { padding-top: 0; }
@@ -1488,21 +1533,24 @@ svg { display: block; }
   .grape { --fruit-size: clamp(43px, min(14.4vw, 8vh), 52px); }
   .grape-label { min-height: 13px; margin-top: -1px; padding: 1px 4px; font-size: 9.5px; }
 
-  .countdown-controls { padding-top: clamp(4px, .8vh, 6px); }
+  .countdown-controls { padding-top: clamp(2px, .55vh, 4px); }
   .sound-btn { min-height: 44px; border-radius: 14px; font-size: 14px; }
   .sound-btn__icon { width: 18px; height: 18px; }
   .mode-row { min-height: 38px; margin-top: 3px; }
   .mode-switch { width: 204px; height: 38px; }
   .mode-option { padding: 0 5px; gap: 4px; font-size: 11px; }
   .mode-option svg { width: 12px; height: 12px; }
-  .wish-btn { min-height: 42px; margin-top: 4px; border-radius: 14px; font-size: 13px; }
+  .wish-btn { min-height: 42px; margin-top: clamp(3px, .65vh, 5px); border-radius: 14px; font-size: 13px; }
   .wish-btn__icon { width: 16px; height: 16px; }
   .wish-btn__count { height: 21px; min-width: 44px; }
-  .test-btn { min-height: 30px; margin-top: 0; padding: 4px 12px; font-size: 11px; }
-  .test-btn__play { width: 16px; height: 16px; }
+  .test-btn { min-height: 44px; margin-top: clamp(3px, .65vh, 5px); border-radius: 14px; font-size: 14px; }
+  .test-btn__play { width: 18px; height: 18px; }
 
   .app[data-state="ritual"] .ritual-exit { margin-top: 8px; }
   .ritual-hint { font-size: 10.5px; line-height: 1.5; letter-spacing: .055em; }
+  .ritual-actions { margin-top: 8px; gap: 6px; }
+  .all-eat-btn { min-height: 36px; padding: 0 17px; gap: 6px; font-size: 12.5px; }
+  .all-eat-btn__icon { width: 16px; height: 16px; }
   .return-btn { min-height: 36px; margin-top: 4px; padding: 0 15px; font-size: 11px; }
 }
 
